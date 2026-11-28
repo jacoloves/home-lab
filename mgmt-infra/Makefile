@@ -43,10 +43,10 @@ monitoring-logs: ## 監視スタックのログを表示する
 ## Prometheus の設定とルールを検証する
 .PHONY: check-prometheus
 check-prometheus:
-	docker run --rm -v "$(PWD)/$(MONITORING_DIR)/prometheus:/cfg" \
-		--entrypoint promtool $(PROM_IMAGE) check config /cfg/prometheus.yml
-	docker run --rm -v "$(PWD)/$(MONITORING_DIR)/prometheus:/cfg" \
-		--entrypoint sh $(PROM_IMAGE) -c 'promtool check rules /cfg/rules/*.yml'
+	docker run --rm -v "$(PWD)/$(MONITORING_DIR)/prometheus:/etc/prometheus:ro" \
+		--entrypoint promtool $(PROM_IMAGE) check config /etc/prometheus/prometheus.yml
+	docker run --rm -v "$(PWD)/$(MONITORING_DIR)/prometheus:/etc/prometheus:ro" \
+		--entrypoint sh $(PROM_IMAGE) -c 'promtool check rules /etc/prometheus/rules/*.yml'
 
 ## 設定を再読み込みする
 .PHONY: reload-prometheus

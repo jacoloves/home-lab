@@ -29,6 +29,9 @@ scrape_configs:
       - targets: ['192.168.3.11:9100']
         labels:
           instance: mgmt
+          # ダッシュボードが cluster ラベルで絞り込むため付与する。
+          # external_labels はローカルクエリに現れないのでここで指定する。
+          cluster: homelab
 
   # 死活監視(ICMP)。監視対象への変更を伴わない。
   - job_name: blackbox-icmp
@@ -73,6 +76,9 @@ scrape_configs:
       - targets: ['192.168.3.100:9100']
         labels:
           instance: proxmox-home
+          # ダッシュボードが cluster ラベルで絞り込むため付与する。
+          # external_labels はローカルクエリに現れないのでここで指定する。
+          cluster: homelab
 
   # SMART。node_exporter は収集しないため専用 exporter を使う。
   - job_name: smartctl
@@ -88,12 +94,21 @@ scrape_configs:
       - targets: ['192.168.3.101:9100']
         labels:
           instance: k8s-cp-01
+          # ダッシュボードが cluster ラベルで絞り込むため付与する。
+          # external_labels はローカルクエリに現れないのでここで指定する。
+          cluster: homelab
       - targets: ['192.168.3.111:9100']
         labels:
           instance: k8s-worker-01
+          # ダッシュボードが cluster ラベルで絞り込むため付与する。
+          # external_labels はローカルクエリに現れないのでここで指定する。
+          cluster: homelab
       - targets: ['192.168.3.112:9100']
         labels:
           instance: k8s-worker-02
+          # ダッシュボードが cluster ラベルで絞り込むため付与する。
+          # external_labels はローカルクエリに現れないのでここで指定する。
+          cluster: homelab
 
   # クラスタ内オブジェクトの状態(Pod, Deployment, PVC など)。
   # Gateway 経由なので TLS は Let's Encrypt の正規証明書。
@@ -103,3 +118,40 @@ scrape_configs:
       - targets: ['ksm.shooonng.com']
         labels:
           instance: k8s-cluster
+          # ダッシュボードが cluster ラベルで絞り込むため付与する。
+          # external_labels はローカルクエリに現れないのでここで指定する。
+          cluster: homelab
+
+  # kubelet 本体のメトリクス
+  - job_name: kubelet
+    scheme: https
+    metrics_path: /metrics
+    tls_config:
+      # kubelet の証明書はクラスタ内部 CA が発行しており、
+      # mgmt host はそれを信頼していないため検証を省略する。
+      insecure_skip_verify: true
+    authorization:
+      credentials_file: /etc/prometheus/secrets/k8s-token
+    static_configs:
+      - targets: ['192.168.3.101:10250']
+        labels: {instance: k8s-cp-01, cluster: homelab}
+      - targets: ['192.168.3.111:10250']
+        labels: {instance: k8s-worker-01, cluster: homelab}
+      - targets: ['192.168.3.112:10250']
+        labels: {instance: k8s-worker-02, cluster: homelab}
+
+  # コンテナ単位の CPU / メモリ。ダッシュボードのリソース系パネルはこれを使う。
+  - job_name: cadvisor
+    scheme: https
+    metrics_path: /metrics/cadvisor
+    tls_config:
+      insecure_skip_verify: true
+    authorization:
+      credentials_file: /etc/prometheus/secrets/k8s-token
+    static_configs:
+      - targets: ['192.168.3.101:10250']
+        labels: {instance: k8s-cp-01, cluster: homelab}
+      - targets: ['192.168.3.111:10250']
+        labels: {instance: k8s-worker-01, cluster: homelab}
+      - targets: ['192.168.3.112:10250']
+        labels: {instance: k8s-worker-02, cluster: homelab}

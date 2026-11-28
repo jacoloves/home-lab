@@ -22,3 +22,5 @@ secrets.yml
 
 # Alertmanager の通知先シークレット
 compose/monitoring/alertmanager/secrets/
+
+compose/monitoring/prometheus/secrets/
