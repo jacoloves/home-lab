@@ -37,7 +37,7 @@ containerd_pause_image: "registry.k8s.io/pause:3.10.1"
 # Cilium
 # バージョンは明示的に固定する。再構築時に別バージョンが入ると
 # 挙動の差分と構成の差分が混ざって切り分けできなくなるため。
-cilium_version: "1.20.1"    # ← 調べた値に置き換える
+cilium_version: "1.20.5"
 
 # kube-proxy を Cilium の eBPF 実装で置き換えるか。
 # Cilium の Gateway API は true が必須のため有効化している。
@@ -62,7 +62,7 @@ cert_manager_dns_zone: "shooonng.com"
 # Gateway API
 # Cilium 1.20.1 が要求する版に合わせる。
 # Cilium を上げるときは公式ドキュメントで対応版を確認すること。
-gateway_api_version: "v1.6.1"
+gateway_api_version: "v1.6.3"
 
 # Cilium が管理する CRD 一式(standard チャネル)
 gateway_api_crds:
