@@ -19,6 +19,8 @@
     kubeconfig: /etc/kubernetes/admin.conf
     wait: true
     wait_timeout: 5m
+    # CP 上のリポジトリ情報が古いと新しいチャートが見つからないため、実行前に更新する
+    update_repo_cache: true
 
 # 鍵が無い状態は封緘済みマニフェストが全滅する状態を意味するため、
 # 生成・存在を明示的に確認する。
