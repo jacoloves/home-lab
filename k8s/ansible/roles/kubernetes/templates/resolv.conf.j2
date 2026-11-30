@@ -1,0 +1,5 @@
+# このファイルは Ansible が管理する。直接編集しないこと。
+# kubelet が Pod に渡す resolv.conf。検索ドメインは書かない(理由は group_vars/all.yml)。
+{% for ns in k8s_cluster_dns_upstreams %}
+nameserver {{ ns }}
+{% endfor %}

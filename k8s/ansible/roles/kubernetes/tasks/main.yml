@@ -57,3 +57,17 @@
     name: kubelet
     enabled: true
   when: not ansible_check_mode
+
+- name: kubelet 用 resolv.conf のディレクトリを作成する
+  ansible.builtin.file:
+    path: "{{ k8s_kubelet_resolv_conf | dirname }}"
+    state: directory
+    mode: "0755"
+
+- name: kubelet 用の resolv.conf を配置する
+  ansible.builtin.template:
+    src: resolv.conf.j2
+    dest: "{{ k8s_kubelet_resolv_conf }}"
+    owner: root
+    group: root
+    mode: "0644"

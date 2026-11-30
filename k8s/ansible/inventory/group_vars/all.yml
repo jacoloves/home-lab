@@ -107,3 +107,14 @@ ansible_ssh_private_key_file: "~/.ssh/id_ed25519_mgmt"
 # Longhorn のバックアップ先。
 # vzdump(VM 全体)とは別に、ボリューム単位で戻せる経路を用意する。
 longhorn_backup_target: "nfs://192.168.3.11:/srv/longhorn-backup"
+
+# クラスタ(Pod と CoreDNS)が使う上流 DNS。
+# ノードの resolv.conf には search shooonng.com と AdGuard が入っており、
+# kubelet がそれを Pod に渡すと、外部の名前(github.com など)が ndots:5 により
+# github.com.shooonng.com として先に問い合わせられ、AdGuard の *.shooonng.com の
+# 書き換えに当たって 192.168.3.200 に化ける。
+# そのため kubelet には、検索ドメインを持たない専用の resolv.conf を渡す。
+k8s_kubelet_resolv_conf: /etc/kubernetes/resolv.conf
+k8s_cluster_dns_upstreams:
+  - 1.1.1.1
+  - 1.0.0.1
