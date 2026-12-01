@@ -17,6 +17,15 @@
     wait_timeout: 10m
     # CP 上のリポジトリ情報が古いと新しいチャートが見つからないため、実行前に更新する
     update_repo_cache: true
+    # L2 モードだけを使う(BGP は家庭用ルータで扱えない)ため、BGP 用の FRR は入れない。
+    # 0.16 から frr-k8s が既定で有効になり、使わない DaemonSet と CRD が増えるので明示的に無効にする。
+    # speaker の FRR コンテナも同じ理由で無効にする(0.15 では既定で有効だった)。
+    values:
+      frrk8s:
+        enabled: false
+      speaker:
+        frr:
+          enabled: false
 
 # CRD の適用は controller と webhook が起動してからでないと弾かれるため、
 # Helm の wait: true で起動を待ってから実行する。
