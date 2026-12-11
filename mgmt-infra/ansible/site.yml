@@ -12,3 +12,5 @@
     - docker
     - adguard
     - monitoring
+    - role: muse
+      tags: [muse]
