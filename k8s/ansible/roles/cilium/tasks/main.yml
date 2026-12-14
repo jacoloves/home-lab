@@ -51,6 +51,8 @@
     kubeconfig: /etc/kubernetes/admin.conf
     wait: true
     wait_timeout: 10m
+    # CP 上のリポジトリ情報が古いと新しいチャートが見つからないため、実行前に更新する
+    update_repo_cache: true
 
 # Helm は ConfigMap を更新しても Pod テンプレートが変わらなければ
 # DaemonSet を入れ替えない。kubeProxyReplacement は起動時にしか読まれないため、

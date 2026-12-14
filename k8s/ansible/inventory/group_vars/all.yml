@@ -37,7 +37,7 @@ containerd_pause_image: "registry.k8s.io/pause:3.10.1"
 # Cilium
 # バージョンは明示的に固定する。再構築時に別バージョンが入ると
 # 挙動の差分と構成の差分が混ざって切り分けできなくなるため。
-cilium_version: "1.20.1"    # ← 調べた値に置き換える
+cilium_version: "1.20.5"
 
 # kube-proxy を Cilium の eBPF 実装で置き換えるか。
 # Cilium の Gateway API は true が必須のため有効化している。
@@ -49,20 +49,20 @@ cilium_kube_proxy_replacement: true
 helm_version: "3.16.4"
 
 # MetalLB
-metallb_version: "0.15.2"    # helm search repo metallb/metallb --versions で確認して固定する
+metallb_version: "0.16.2"    # helm search repo metallb/metallb --versions で確認して固定する
 # LoadBalancer に払い出す IP レンジ。
 # 旧環境と同じ値を使う。DHCP の払い出し範囲と重ならないこと。
 metallb_ip_range: "192.168.3.200-192.168.3.230"
 
 # cert-manager
-cert_manager_version: "v1.19.1"    # helm search repo jetstack/cert-manager --versions で確認して固定
+cert_manager_version: "v1.21.3"
 cert_manager_acme_email: "5511068t@gmail.com"
 cert_manager_dns_zone: "shooonng.com"
 
 # Gateway API
 # Cilium 1.20.1 が要求する版に合わせる。
 # Cilium を上げるときは公式ドキュメントで対応版を確認すること。
-gateway_api_version: "v1.6.1"
+gateway_api_version: "v1.6.3"
 
 # Cilium が管理する CRD 一式(standard チャネル)
 gateway_api_crds:
@@ -84,7 +84,7 @@ longhorn_version: "1.10.1"    # helm search repo longhorn/longhorn --versions �
 longhorn_replica_count: 2
 
 # SealedSecrets
-sealed_secrets_version: "2.19.3"    # helm search repo sealed-secrets/sealed-secrets --versions で確認して固定
+sealed_secrets_version: "2.22.0"    # helm search repo sealed-secrets/sealed-secrets --versions で確認して固定
 # 旧環境の秘密鍵が kube-system にあるため、controller も同じ namespace に置く。
 # 場所がずれると復元した鍵を読めず、既存の SealedSecret が復号できなくなる。
 sealed_secrets_namespace: kube-system
@@ -107,3 +107,14 @@ ansible_ssh_private_key_file: "~/.ssh/id_ed25519_mgmt"
 # Longhorn のバックアップ先。
 # vzdump(VM 全体)とは別に、ボリューム単位で戻せる経路を用意する。
 longhorn_backup_target: "nfs://192.168.3.11:/srv/longhorn-backup"
+
+# クラスタ(Pod と CoreDNS)が使う上流 DNS。
+# ノードの resolv.conf には search shooonng.com と AdGuard が入っており、
+# kubelet がそれを Pod に渡すと、外部の名前(github.com など)が ndots:5 により
+# github.com.shooonng.com として先に問い合わせられ、AdGuard の *.shooonng.com の
+# 書き換えに当たって 192.168.3.200 に化ける。
+# そのため kubelet には、検索ドメインを持たない専用の resolv.conf を渡す。
+k8s_kubelet_resolv_conf: /etc/kubernetes/resolv.conf
+k8s_cluster_dns_upstreams:
+  - 1.1.1.1
+  - 1.0.0.1
