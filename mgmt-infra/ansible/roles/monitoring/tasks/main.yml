@@ -49,9 +49,9 @@
   ansible.builtin.file:
     path: "{{ node_exporter_textfile_dir }}"
     state: directory
-    mode: "0755"
+    mode: "0775"
     owner: root
-    group: root
+    group: "{{ sealed_secrets_backup_user }}"
 
 # vzdump はジョブの成否をローカル root 宛メールにしか通知しないため、
 # 成果物(バックアップファイル)の実在と更新時刻を直接計測する。
@@ -98,6 +98,65 @@
 - name: 収集タイマーを有効化する
   ansible.builtin.systemd:
     name: vzdump-metrics.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+
+
+# controller は約30日ごとに新しい鍵を作り、以降の kubeseal はその鍵で暗号化する。
+# 構築時の鍵だけでは再構築時に新しい SealedSecret を復号できないため、全鍵を定期的に退避する。
+- name: 鍵の退避スクリプトを配置する(Sealed Secrets)
+  ansible.builtin.copy:
+    src: backup-sealed-secrets-keys.sh
+    dest: /usr/local/bin/backup-sealed-secrets-keys.sh
+    mode: "0755"
+    owner: root
+    group: root
+
+- name: 鍵の退避用の systemd ユニットを配置する(Sealed Secrets)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/sealed-secrets-key-backup.service
+    mode: "0644"
+    owner: root
+    group: root
+    content: |
+      [Unit]
+      Description=Sealed Secrets key backup
+      Wants=network-online.target
+      After=network-online.target
+
+      [Service]
+      Type=oneshot
+      User={{ sealed_secrets_backup_user }}
+      Environment=HOME=/home/{{ sealed_secrets_backup_user }}
+      Environment=BACKUP_DIR={{ sealed_secrets_backup_dir }}
+      Environment=KEEP={{ sealed_secrets_backup_keep }}
+      Environment=TEXTFILE_DIR={{ node_exporter_textfile_dir }}
+      ExecStart=/usr/local/bin/backup-sealed-secrets-keys.sh
+
+# 鍵は約30日ごとに増えるため、取りこぼす期間を短くするよう週1回実行する。
+# Persistent=true は、mgmt host が止まっていて実行できなかった回を起動後に実行するため。
+- name: 鍵の退避用の systemd タイマーを配置する(Sealed Secrets)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/sealed-secrets-key-backup.timer
+    mode: "0644"
+    owner: root
+    group: root
+    content: |
+      [Unit]
+      Description=Sealed Secrets key backup timer
+
+      [Timer]
+      OnCalendar=Sun *-*-* 04:30:00
+      Persistent=true
+      RandomizedDelaySec=10m
+
+      [Install]
+      WantedBy=timers.target
+
+- name: 鍵の退避タイマーを有効化する(Sealed Secrets)
+  ansible.builtin.systemd:
+    name: sealed-secrets-key-backup.timer
     enabled: true
     state: started
     daemon_reload: true

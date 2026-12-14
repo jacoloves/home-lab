@@ -12,6 +12,8 @@ mgmt_common_packages:
   - net-tools
   - dnsutils
   - unattended-upgrades
+  - age
+  - bats
 
 # Docker のログローテーション設定
 # 監視スタックを長期稼働させるため、ログの無制限な肥大化を防ぐ
@@ -28,3 +30,10 @@ node_exporter_textfile_dir: /var/lib/prometheus/node-exporter
 
 # vzdump の保存先(PVE から NFS で書かれる)
 vzdump_backup_dir: /srv/pve-backup/dump
+
+# Sealed Secrets の鍵の退避(週1回)
+# kubeconfig と ~/rescue がこのユーザのホームにあるため、このユーザで実行する
+sealed_secrets_backup_user: shooonng
+sealed_secrets_backup_dir: /home/shooonng/rescue
+# 残す世代数(週1回なので約2か月分)
+sealed_secrets_backup_keep: 8
