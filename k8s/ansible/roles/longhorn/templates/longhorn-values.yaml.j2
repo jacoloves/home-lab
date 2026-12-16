@@ -8,6 +8,10 @@ defaultSettings:
   # レプリカが2つしかないため、片方が落ちても即座には作り直さず、
   # ノードの一時的な再起動を待つ
   replicaReplenishmentWaitInterval: 600
+  # Manager の更新後に Engine も自動で更新する。
+  # 既定の 0 では Engine が旧バージョンのまま残り、毎回手作業が要るため、
+  # ノードごとに1本ずつ順番にライブアップグレードさせる。
+  concurrentAutomaticEngineUpgradePerNodeLimit: 1
 
 persistence:
   # このクラスタで唯一のストレージ実装とする
