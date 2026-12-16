@@ -16,6 +16,19 @@
       DNSStubListener=no
   notify: Restart systemd-resolved
 
+# Tailscale は accept-dns が有効だと /etc/resolv.conf を自分のファイルで上書きし、
+# 下のタスクで張る resolved へのリンクを壊す(2026-12-11 に実際に上書きされた)。
+# このホストは LAN の DNS(AdGuard)そのものなので、Tailscale の DNS は受け入れない。
+- name: Tailscale の設定を取得する
+  ansible.builtin.command: tailscale debug prefs
+  register: tailscale_prefs
+  changed_when: false
+  check_mode: false
+
+- name: Tailscale の DNS 設定の受け入れを無効化する
+  ansible.builtin.command: tailscale set --accept-dns=false
+  when: (tailscale_prefs.stdout | from_json).CorpDNS
+
 - name: シンボリックリンクを resolved の実体ファイルに張り替える
   ansible.builtin.file:
     src: /run/systemd/resolve/resolv.conf
