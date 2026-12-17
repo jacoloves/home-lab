@@ -75,7 +75,7 @@ gateway_api_crds:
   - tlsroutes
 
 # Longhorn
-longhorn_version: "1.11.3"    # helm search repo longhorn/longhorn --versions で確認して固定
+longhorn_version: "1.12.2"    # helm search repo longhorn/longhorn --versions で確認して固定
 
 # レプリカ数は 2。
 # kubeadm では control-plane に NoSchedule の taint が付くため、

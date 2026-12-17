@@ -23,3 +23,11 @@ persistence:
 service:
   ui:
     type: ClusterIP
+
+# Longhorn の内部コンポーネント同士の通信だけを許可する NetworkPolicy。
+# v1.12 から既定で有効だが、Cilium で実際に強制されるため意図を明示しておく。
+# 外部から Longhorn へ入る通信(メトリクス収集や UI の HTTPRoute 公開)を
+# 追加するときは、metricsScrapeSources などで許可元を足す必要がある。
+# 不具合時は false にして make apply すれば6つのポリシーが削除される。
+networkPolicies:
+  restrictInternalTraffic: true
