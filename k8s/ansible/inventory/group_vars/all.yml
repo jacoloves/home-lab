@@ -19,9 +19,9 @@ common_packages:
 
 # Kubernetes のバージョン。
 # apt リポジトリはマイナーバージョン単位で分かれているため両方を持つ。
-k8s_version_minor: "1.34"
+k8s_version_minor: "1.36"
 # パッチ番号以降の接尾辞は変わりうるためワイルドカードで指定する
-k8s_package_version: "1.34.6-*"
+k8s_package_version: "1.36.8-*"
 
 # 旧 k3s 環境と同じレンジを踏襲する
 k8s_pod_cidr: "10.42.0.0/16"
