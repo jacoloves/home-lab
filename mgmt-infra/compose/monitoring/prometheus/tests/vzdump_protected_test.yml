@@ -1,0 +1,39 @@
+# VzdumpProtectedBackupStale の単体テスト(promtool test rules)
+---
+rule_files:
+  - ../rules/infra.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: 取得から7日を超えた保護付きがあれば鳴る
+    interval: 1m
+    input_series:
+      - series: 'vzdump_protected_backups{instance="mgmt"}'
+        values: '6x10300'
+      - series: 'vzdump_protected_backup_oldest_timestamp_seconds{instance="mgmt"}'
+        values: '60x10300'
+    alert_rule_test:
+      - eval_time: 7d
+        alertname: VzdumpProtectedBackupStale
+        exp_alerts: []
+      - eval_time: 7d2h
+        alertname: VzdumpProtectedBackupStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: mgmt
+            exp_annotations:
+              summary: "保護付きバックアップが6件あり、最古のものは取得から7日を超えています"
+
+  - name: 保護付きが無ければ鳴らない
+    interval: 1m
+    input_series:
+      - series: 'vzdump_protected_backups{instance="mgmt"}'
+        values: '0x10300'
+      - series: 'vzdump_protected_backup_oldest_timestamp_seconds{instance="mgmt"}'
+        values: '0x10300'
+    alert_rule_test:
+      - eval_time: 7d2h
+        alertname: VzdumpProtectedBackupStale
+        exp_alerts: []
