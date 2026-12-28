@@ -1,0 +1,13 @@
+# vzdump の既定値を管理する
+---
+# 手動実行で圧縮指定を忘れると無圧縮で保存され、
+# バックアップ先(mgmt host)の容量を圧迫するため
+- name: 既定の圧縮方式を vzdump.conf に設定
+  ansible.builtin.lineinfile:
+    path: /etc/vzdump.conf
+    regexp: '^#?\s*compress:'
+    line: "compress: {{ vzdump_compress }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"

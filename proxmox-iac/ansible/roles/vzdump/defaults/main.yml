@@ -1,0 +1,3 @@
+# vzdump ロールの既定値
+---
+vzdump_compress: zstd
