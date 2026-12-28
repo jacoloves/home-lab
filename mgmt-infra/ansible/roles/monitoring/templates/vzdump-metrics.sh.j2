@@ -1,5 +1,6 @@
 #!/bin/bash
-# vzdump の最新バックアップの更新時刻とサイズを Prometheus に公開する。
+# vzdump の最新バックアップの更新時刻とサイズ、保護付きバックアップの残存状況を
+# Prometheus に公開する。
 # このファイルは Ansible が生成する(roles/monitoring/templates)。
 set -euo pipefail
 
@@ -24,6 +25,32 @@ TMP="${OUT}.$$"
       printf 'vzdump_last_backup_bytes{vmid="%s"} 0\n' "$vmid"
     fi
   done
+
+  echo '# HELP vzdump_protected_backups 保護付きバックアップの件数'
+  echo '# TYPE vzdump_protected_backups gauge'
+  echo '# HELP vzdump_protected_backup_bytes 保護付きバックアップの合計サイズ'
+  echo '# TYPE vzdump_protected_backup_bytes gauge'
+  echo '# HELP vzdump_protected_backup_oldest_timestamp_seconds 最古の保護付きバックアップの更新時刻(無ければ 0)'
+  echo '# TYPE vzdump_protected_backup_oldest_timestamp_seconds gauge'
+
+  # 監視対象の VM に限らず数える。ジョブから外れた VM の分も容量を使うため。
+  count=0
+  bytes=0
+  oldest=0
+  for marker in {{ vzdump_backup_dir }}/vzdump-*.protected; do
+    f="${marker%.protected}"
+    # 該当なしでグロブが展開されなかった場合と、本体の無い .protected を除く
+    [ -f "$f" ] || continue
+    mtime=$(stat -c %Y "$f")
+    count=$((count + 1))
+    bytes=$((bytes + $(stat -c %s "$f")))
+    if [ "$oldest" -eq 0 ] || [ "$mtime" -lt "$oldest" ]; then
+      oldest=$mtime
+    fi
+  done
+  printf 'vzdump_protected_backups %s\n' "$count"
+  printf 'vzdump_protected_backup_bytes %s\n' "$bytes"
+  printf 'vzdump_protected_backup_oldest_timestamp_seconds %s\n' "$oldest"
 } > "$TMP"
 
 mv "$TMP" "$OUT"

@@ -71,6 +71,18 @@ groups:
         annotations:
           summary: "VM {{ $labels.vmid }} のバックアップが36時間以上更新されていない"
 
+      - alert: VzdumpProtectedBackupStale
+        # 保護付きは keep-last の削除対象外で、消し忘れると mgmt の / を圧迫する。
+        # 更新作業の切り戻し用としては1週間で足りるため、7日を閾値とする。
+        expr: >-
+          vzdump_protected_backups > 0
+          and time() - vzdump_protected_backup_oldest_timestamp_seconds > 7 * 24 * 3600
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "保護付きバックアップが{{ $value }}件あり、最古のものは取得から7日を超えています"
+
       - alert: NvmeCriticalWarning
         # コントローラが自己申告する異常。0以外は即対応が必要
         expr: smartctl_device_critical_warning > 0
