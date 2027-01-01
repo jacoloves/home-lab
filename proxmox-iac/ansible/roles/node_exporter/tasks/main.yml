@@ -1,6 +1,6 @@
 # ホストのメトリクス公開
 ---
-- name: node_exporter を導入する
+- name: パッケージ node_exporter を導入する
   ansible.builtin.apt:
     name: prometheus-node-exporter
     state: present
@@ -19,7 +19,7 @@
       ARGS="--collector.systemd --collector.textfile.directory=/var/lib/prometheus/node-exporter"
   notify: Restart node_exporter
 
-- name: textfile ディレクトリを作成する
+- name: 独自メトリクス用の textfile ディレクトリを作成する
   ansible.builtin.file:
     path: /var/lib/prometheus/node-exporter
     state: directory
@@ -27,7 +27,7 @@
     owner: root
     group: root
 
-- name: node_exporter を有効化する
+- name: サービス node_exporter を有効化する
   ansible.builtin.systemd:
     name: prometheus-node-exporter
     enabled: true
