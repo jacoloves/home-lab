@@ -1,0 +1,23 @@
+# 電源ボタンを短押ししたときの動作を管理する
+---
+- name: 追加設定用ディレクトリの作成
+  ansible.builtin.file:
+    path: /etc/systemd/logind.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# 単一ホストのため、誤って押すとクラスタ全体が停止する。
+# パッケージ更新と衝突しないよう、logind.conf 本体は変更しない
+- name: 電源ボタンの動作を設定
+  ansible.builtin.copy:
+    dest: /etc/systemd/logind.conf.d/10-power-button.conf
+    content: |
+      # Ansible(proxmox-iac の power_button ロール)で管理
+      [Login]
+      HandlePowerKey={{ power_button_action }}
+    owner: root
+    group: root
+    mode: "0644"
+  notify: ログイン管理サービスの再起動

@@ -11,3 +11,4 @@
     - smartctl_exporter
     - thinpool_metrics
     - vzdump
+    - power_button

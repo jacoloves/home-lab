@@ -1,0 +1,6 @@
+ # power_button ロールのハンドラ
+---
+- name: ログイン管理サービスの再起動
+  ansible.builtin.systemd:
+    name: systemd-logind
+    state: restarted
